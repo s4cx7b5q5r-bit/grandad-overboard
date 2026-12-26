@@ -803,7 +803,7 @@ const ACTS={
   legs(a,dt,t){G.vx*=.98;G.x+=G.vx*dt;G.y=surf(G.x)-10+30*Math.max(0,1-t*2);G.rl=PI+.15*sin(t*12);G.pose={side:0,lL:[-.5+.6*sin(t*11),-.2],lR:[.5+.6*sin(t*11+2),.2],aL:[-.4,0],aR:[.4,0]};if(Math.random()<dt*12)froth(G.x,.3,40);if(t>1.7){G.vy=60;act('sink',{p:'up'})}},
   bomb(a,dt,t){const by=a.board?boardY():surf(a.bx)-20,hop=.5;G.vx=G.vy=0;
     if(t<hop){const u=t/hop;G.x=lerp(a.x0,a.bx,u);G.y=lerp(a.y0,by-62,u)-sin(u*PI)*Math.max(70,Math.abs(a.x0-a.bx)*.25);turnTo(0,dt);setPose(kick(AIRP.jump),dt)}
-    else{const P_=.46,u=(t-hop)/P_,i=u|0,f=u%1;if(i>=a.c&&i<3){a.c++;S.boing();if(!a.board){push(a.bx,-190,60);froth(a.bx,.3,60)}pop(''+a.c,Vm(),Q.wl*.42,120);if(a.c==1)say('One! Two! Three!',1)}
+    else{const P_=.46,u=(t-hop)/P_,i=u|0,f=u%1;if(i>=a.c&&i<3){a.c++;S.boing();if(!a.board){push(a.bx,-190,60);froth(a.bx,.3,60)}pop(''+a.c,Q.cx+Q.vw*(a.bx<Vm() ? .81 : .19),Math.max(190,Q.wl*.55),88);if(a.c==1)say('One! Two! Three!',1)}
       G.x=a.bx;G.y=by-62-4*f*(1-f)*(34+i*26);a.sq=Math.max(0,1-Math.min(f,1-f)*7);G.rl=.05*sin(t*20);setPose({side:0,aL:[-2.2-.4*f,-2.7],aR:[2.2+.4*f,2.7],lL:[-.15-.5*a.sq,-.1+.7*a.sq],lR:[.15+.5*a.sq,.1-.7*a.sq]},dt);face(a.c>2?'squint':'happy','grin',.1);
       if(u>=3){const v=a.v,h=clamp(Q.wl-230,120,300),vy=-Math.sqrt(2*GRAV*h),air=2*-vy/GRAV;S.whoosh();shed();act('air',{vx:a.board?-250:G.dir*70,vy,p:v,big:1,w:(v=='flop'?-1.5/air:v=='upside'?PI/air*1.05:TAU*a.spin/air*(v=='star'?.5:1))})}}},
   turn(a,dt,t){ // tumble turn, push off, long glide
