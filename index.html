@@ -662,8 +662,8 @@ function sceneTimer(fn,ms){const epoch=sceneEpoch;return setTimeout(()=>{if(epoc
 function prep(s){
   parts=[];pops=[];
   if(s=='pool'&&scene=='dress'){ev=null;evT=rnd(24,36);G.act=null;G.next=0;G.x=128;act('enter',{t:-1});sayT=0;Q.cx=0;Q.cv=0;wishT=8}
-  else if(s=='pool'){st.visits++;save();ev=null;evT=rnd(28,40);wishT=9;lvl=1;drain=null;tidy=null;G.act=null;G.next=0;G.goal=null;G.on=[];HO.length=0;LOOSE.length=0;G.hula=0;G.fq=undefined;G.shk=0;Q.th=TH[(st.visits-1)%TH.length];pass=null;passT=4;G.m='tread';G.dir=1;G.fd=1;Q.cx=0;Q.cv=0;G.coat=G.foam=G.ring=0;floats=[];if(st.power=='lolly')for(let i=0;i<12;i++)floats.push({x:rnd(200,Q.W-100),k:'ice',w:rnd(22,34),v:rnd(-12,12)});for(const o of toys)o.x=clamp(o.x,150,Q.W-60);act('enter',{t:-1});sayT=0}
-  if(s=='pool'||s=='dress'){G.stack=[];for(const o of toys)if(o.s!='float'&&o.s!='swim')o.s=o.k=='duck'?'float':'swim';toys=toys.filter(o=>!o.gone);tidy=null;G.act=G.act&&G.act.n=='enter'?G.act:null}
+  else if(s=='pool'){st.visits++;save();ev=null;evT=rnd(28,40);wishT=9;lvl=1;drain=null;tidy=null;G.act=null;G.next=0;G.goal=null;G.on=[];HO.length=0;LOOSE.length=0;G.hula=0;G.fq=undefined;G.water=G.ink=0;Q.th=TH[(st.visits-1)%TH.length];pass=null;passT=4;G.m='tread';G.dir=1;G.fd=1;Q.cx=0;Q.cv=0;G.coat=G.foam=G.ring=0;floats=[];if(st.power=='lolly')for(let i=0;i<12;i++)floats.push({x:rnd(200,Q.W-100),k:'ice',w:rnd(22,34),v:rnd(-12,12)});for(const o of toys)o.x=clamp(o.x,150,Q.W-60);act('enter',{t:-1});sayT=0}
+  if(s=='pool'||s=='dress'){G.shk=0;G.stack=[];for(const o of toys)if(o.s!='float'&&o.s!='swim')o.s=o.k=='duck'?'float':'swim';toys=toys.filter(o=>!o.gone);tidy=null;G.act=G.act&&G.act.n=='enter'?G.act:null}
   if(s=='dress'){DS.flop=DS.it=null;DS.ft=0;DS.in=0;sceneTimer(()=>{if(scene=='dress')say(pick('dh',['What shall I wear?','Help me get dressed!']),1)},900)}
   if(s=='beach'){BS.gulls=[];BS.chips=null;BS.wave=null;BS.bury=0;BS.cos=0;BS.hat=0;BS.chase=0;wishT=8;sceneTimer(()=>{if(scene=='beach')say(pick('bs',['Ooh, sand between my toes!','Shall we build a sandcastle?','What a lovely day!']),1)},1000)}
   if(s=='cafe'){F=null;cg=null;cface={};cT=0;wishT=2.5;cgT=rnd(6,10);cst={}}
@@ -838,7 +838,7 @@ function limbs(dt){ // hands and feet meet the water: that is where the splashes
   const sp=Math.abs(G.vx);if(sp>60&&G.m!='sub'){push(G.hx+G.dir*26,-sp*dt*2.2,30);froth(G.hx+G.dir*20,dt*sp*.006,24)}
 }
 function stepG(dt){
-  if(G.face&&(G.ft-=dt)<0)G.face=null;for(const k of['coat','foam','ring'])G[k]=Math.max(0,G[k]-dt);G.bl=G.bl>0?G.bl-dt:0;
+  if(G.face&&(G.ft-=dt)<0)G.face=null;for(const k of['coat','foam','ring'])G[k]=Math.max(0,G[k]-dt);if(G.ink>0&&(G.ink-=dt)<=0)G.water=0;G.bl=G.bl>0?G.bl-dt:0;
   if(G.act){const a=G.act;a.t+=dt;ACTS[a.n](a,dt,a.t)}else{swim(dt);
     if(performance.now()-lastIn>26000&&!ev&&!drain&&!tidy){G.m='tread';shed();G.vx=G.vy=0;act('nap');wish=null;mark()}}
   G.x=clamp(G.x,30,Q.W-60);G.fd+=(G.dir-G.fd)*Math.min(1,dt*13);G.rl=G.rl>20||G.rl<-20?wrap(G.rl):G.rl;limbs(dt);stepHoops(dt);stepLoose(dt);
@@ -1083,6 +1083,9 @@ function P2w(c,x,a,b){c.beginPath();c.moveTo(x-26,b);for(let y=b;y>a;y-=20)c.lin
 function endEv(){const e=ev;ev=null;evT=rnd(32,55);if(!e)return;if(G.act&&G.act.n=='ride')act('air',{vx:0,vy:-160,p:'jump',w:0});if(e.n=='conga'){let i=0;for(const o of toys)if(o.k=='duck'){o.gone='fly';o.vx=100+i++*16;o.s='x'}G.stack=G.stack.filter(o=>!o.gone);say('Bye bye, ducks!',1);for(let j=0;j<5;j++)sceneTimer(()=>S.quack(9-j*2),j*130)}
   if(e.n=='bigduck'){S.pfft();for(let i=0;i<14;i++)part({x:e.x+rnd(-60,60),y:e.y,vx:rnd(-300,300),vy:rnd(-400,-100),r:rnd(6,12),k:'#ffd21f',l:1.3});}}
 function stepEv(dt){
+  const full=ev||drain||tidy||trans?'':toys.filter(o=>o.k=='duck'&&!o.gone).length>=10?'conga':toys.filter(o=>o.k=='turtle'&&!o.gone).length>=5?'taxi':'';
+  G.fullT=full?(G.fullT||0)+dt:0;if(G.fullT>2.2){G.fullT=0;startEv(full);return}
+  G.fourT=HO.length==4&&!donning()&&!drain&&!trans?(G.fourT||0)+dt:0;if(G.fourT>10){G.fourT=-4;throwHoops()}
   const e=ev;if(e&&e.x!==undefined&&!isFinite(e.x))e.x=Vm();if(!e){if(!drain&&!tidy&&performance.now()-lastIn<9000&&(evT-=dt)<0)startEv();return}
   e.t+=dt;const n=e.n;
   if(n=='disco'||n=='conga'){e.b=(e.b||0)-dt;if(e.b<0){e.b=.24;e.i=(e.i||0)+1;const s=[131,131,196,131,175,175,196,220][e.i%8];tone(s,.18,'square',.09);if(e.i%2)noise(.05,.1,7000,'highpass');else tone(90,.12,'sine',.35,45);if(e.i%4==1)tone(pick('dm',[523,659,784,880]),.16,'triangle',.14);if(n=='conga'&&e.i%4==0)S.quack(pick('dq',[0,2,4,5]))}
@@ -1121,7 +1124,7 @@ function poolDown(x,y,p){
   if(Q.ar&&Math.hypot(x-Q.ar[0],y-Q.ar[1])<56){getRing(Q.ar[2]);return}
   if(ev){const e=ev;if((e.n=='bigduck'||e.n=='taxi')&&Math.abs(x-e.x)<120&&Math.abs(y-e.y)<110&&!nearG(x,y)){e.sq=.5;e.n=='taxi'?S.boing():S.quack(pick('bq',[0,3,5]));splash(e.x,.7);return}
     if(e.n=='shark'&&!e.rev&&Math.abs(x-e.x)<90&&Math.abs(y-Q.wl)<100){e.rev=1;return}
-    if(e.n=='octo'&&Math.abs(x-e.x)<90&&Math.abs(y-Q.wl)<110){S.squeak();S.bub();face('happy','yell',1);G.water=['#d9a0ff','#8a4fd0','rgba(190,120,240,.28)'];clearTimeout(G.wt);G.wt=sceneTimer(()=>G.water=0,4500);say(pick('ot',['It went purple!','Cheeky octopus!']));return}
+    if(e.n=='octo'&&Math.abs(x-e.x)<90&&Math.abs(y-Q.wl)<110){S.squeak();S.bub();face('happy','yell',1);G.water=['#d9a0ff','#8a4fd0','rgba(190,120,240,.28)'];G.ink=4.5;say(pick('ot',['It went purple!','Cheeky octopus!']));return}
     if(e.n=='foam')for(const f of e.f)if(!f.p&&Math.hypot(x-f.x,y-surf(f.x))<f.r+8){f.p=1;S.pop();bubbles(f.x,surf(f.x)-20,4);sceneTimer(()=>f.p=0,2500);return}
     if(e.n=='whale'&&Math.abs(x-e.x)<150&&Math.abs(y-e.y)<80){tone(180,.9,'sine',.3,420);splash(e.x,1);return}}
   if(ev&&ev.n=='race'&&ev.t<ev.d-2.6&&y>surf(x)-150){ev.o-=30;G.vx+=G.dir*70;S.splash(.4);bubbles(G.x-G.dir*70,surf(G.x)+18,4);froth(G.x-G.dir*70,.7,50);drops(x,Math.max(y,surf(x)),6,.6);face('squint','yell',.5);if(nearG(x,y))p.grab=1;return}
