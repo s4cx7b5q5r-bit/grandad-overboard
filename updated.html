@@ -431,7 +431,9 @@ const HATAT=[0,2,4,7,11,16,22,30];
 const got=()=>BK.filter(k=>st.b[k]).length;
 const hatsOpen=()=>HATS.filter((h,i)=>got()>=HATAT[i]);
 let toastT=0;
+const DAY=[];
 function did(k,n){
+  if(BADGES[k]&&!['bedtime','night','dream','wish','tickle','fling','loo'].includes(k)&&DAY[DAY.length-1]!=k){DAY.push(k);if(DAY.length>8)DAY.shift()}
   if(BADGES[k]&&!st.b[k]){const h=hatsOpen().length;st.b[k]=1;save();setTimeout(()=>{S.tada();toast(k,hatsOpen().length>h?HATS[h]:0)},500)}
   if(wish&&wish.k==k){
     if(wish.n){if(++wish.c>=wish.n)grant()}else grant();
@@ -1341,7 +1343,7 @@ function build(x,y){ // a bucket of sand, or another storey
   if(q){if(q.w<3){q.w++;q.t=0;S.boing();say(q.w==2?'Taller!':'Even taller!',1)}else{q.wob=.6;S.squeak();say('That is tall enough!',1)}return}
   if(BS.c.length>=12){S.pop();return}
   BS.c.push({x:clamp(x,50,B.W-50),y:clamp(y,B.gy+14,B.fy-12),k:pick('ck',CK),w:1,t:0,flag:null,sh:null,wob:0});S.whoosh();const n=BS.c.length;
-  did('sand');if(n==6)did('king');sceneTimer(()=>{if(scene!='beach')return;S.pop();noise(.2,.2,700,'lowpass',250);if(n<=10){pop(''+n,B.W*.2,Math.max(155,B.gy-300),92,'#ffd62e');say(NUM[n]+' sandcastle'+(n>1?'s':'')+'!',1)}if(n==6){BS.king=9;bf('happy','yell',3);did('sand');if(n==6)did('king');sceneTimer(()=>{if(scene=='beach'){S.tada();confetti(B.W/2,B.gy-200,60);say('Six sandcastles! I am the king of the beach!',1)}},1100)}},420)}
+  did('sand');if(n==6)did('king');sceneTimer(()=>{if(scene!='beach')return;S.pop();noise(.2,.2,700,'lowpass',250);if(n<=10){pop(''+n,B.W*.2,Math.max(155,B.gy-300),92,'#ffd62e');say(NUM[n]+' sandcastle'+(n>1?'s':'')+'!',1)}if(n==6){BS.king=9;bf('happy','yell',3);sceneTimer(()=>{if(scene=='beach'){S.tada();confetti(B.W/2,B.gy-200,60);say('Six sandcastles! I am the king of the beach!',1)}},1100)}},420)}
 function smash(q){BS.c.splice(BS.c.indexOf(q),1);S.boom();if(!calm)shake=.2;for(let i=0;i<26;i++)part({x:q.x+rnd(-30,30),y:q.y-rnd(0,60*q.w),vx:rnd(-260,260),vy:rnd(-420,-60),r:rnd(4,11),k:pick('sc2',['#e8c485','#d9ae6a','#f5dba6']),l:1.2});say(pick('sm',['Smash!','Splat! There it goes!','Crash bang wallop!']),1);bf('wide','o',1)}
 function plant(){const q=BS.c.filter(c=>!c.flag).pop(),k=FC[BS.flag++%FC.length];S.pop();S.boing();did('flag');if(q){q.flag=k;q.wob=.4;say('A '+k[0]+' flag!',1)}else{BS.held=k;BS.hft=6;say(pick('fh',['Wave the '+k[0]+' flag!','Hooray! A '+k[0]+' flag!']),1);bf('happy','yell')}}
 function shell(){const q=BS.c.filter(c=>!c.sh).pop(),k=pick('sk2',['shell','star','weed']);S.ding();did('shell');if(q){q.sh=k;q.wob=.4;say({shell:'A pretty shell!',star:'A starfish!',weed:'Seaweed!'}[k],1)}else{BS.nose=k;BS.nt=6;bf('squint','tongue');S.honk();say({shell:'A shell on my nose!',star:'A starfish on my nose!',weed:'A seaweed moustache!'}[k],1)}}
@@ -1490,8 +1492,9 @@ function roomOf(x){for(const[k]of ROOMS)if(x<RX[k]+RW[k])return k;return'bath'}
 const HOME_X={kitchen:352,lounge:446,hall:238,toys:452,bedroom:180,bath:318},LOOK_X={kitchen:300,lounge:410,hall:238,toys:316,bedroom:300,bath:272};
 const RSAY={kitchen:['To the kitchen!','I am peckish!'],lounge:['To the living room!','Let us put our feet up.'],hall:['Who is at the door?','Into the hall!'],toys:['The toy room! Hooray!','Can I play too?'],bedroom:['Off to the bedroom!','I do love my bed.'],bath:['To the bathroom!','Rub a dub dub!']};
 function goRoom(k){if(MG.act&&['held','fall'].includes(MG.act.n))return;AP.intent++;if(Math.abs(MG.x-RX[k]-HOME_X[k])>AP.vw)MG.hurry=2;AP.look=0;
-  const focus=wish&&WR[wish.k]===k?PT[wish.k]:null;
-  const target=focus?.[1]||LOOK_X[k];toDo(RX[k]+HOME_X[k],()=>{AP.look=RX[k]+clamp(target,80,RW[k]-80)});if(!wish||WR[wish.k]!=k)say(pick('rs'+k,RSAY[k]),1)}
+  const focus=wish&&WR[wish.k]===k?PT[wish.k]:null;let hx=RX[k]+HOME_X[k],look=RX[k]+LOOK_X[k];
+  if(focus){const tx=focus[1]?RX[k]+focus[1]:hopX();hx=tx+(hx<tx?-1:1)*clamp(Math.abs(hx-tx),96,Math.max(96,AP.vw*.56));look=(hx+tx)/2}
+  toDo(hx,()=>{AP.look=look});if(!wish||WR[wish.k]!=k)say(pick('rs'+k,RSAY[k]),1)}
 function mpose(p,dt){if(MG.pb>0&&MG.po){MG.pb-=dt;const k=clamp(1-MG.pb/.3,0,1),q={...p};q.side=lerp(MG.po.side??1,p.side??1,k);q.tl=lerp(MG.po.tl??30,p.tl??30,k);for(const n of['aL','aR','lL','lR'])if(p[n]&&MG.po[n])q[n]=p[n].map((v,i)=>v+wrap(MG.po[n][i]-v)*(1-k));MG.pose=q}else MG.pose=p}
 const mrot=(r,dt,k=10)=>{MG.rl+=wrap(r-MG.rl)*Math.min(1,dt*k)};
 const stand=()=>AP.fl-HIP*GS;
@@ -1528,7 +1531,7 @@ const MACT={
   door(a,dt,t){MG.dir=-1;MG.y=stand();mrot(0,dt);mpose({side:.4,aR:t<1?[1.4,1.6]:[2.2,2.7+.4*sin(T*11)],aL:[-.3,0],lL:[-.12,0],lR:[.12,0]},dt);if(!VI&&t>1)mend()},
   hop(a,dt,t){a.v=a.v||130;a.h=(a.h||0);a.hv=(a.hv??-430);a.hv+=1250*dt;a.h+=a.hv*dt;if(a.h>=0){a.h=0;a.hv=-(calm?300:a.kick?690:430);a.kick=0;a.sq=.16;S.boing();noise(.07,.1,300,'lowpass',120)}a.sq=Math.max(0,(a.sq||0)-dt);MG.x+=MG.dir*(a.fast?250:135)*dt;if(MG.x>AW-80)MG.dir=-1;if(MG.x<80)MG.dir=1;MG.y=AP.fl-92+a.h+(a.sq>0?12:0);mrot(.1*sin(T*5),dt);mpose({side:1,tl:26,aR:[1.0,1.5],aL:[.9,1.4],lR:[1.25,.15],lL:[1.1,.05]},dt);if(!MG.f)mf('happy','yell',.3);a.life=(a.life??11)-dt;if(a.life<0&&a.h==0){AP.hx=MG.x;mact('hopoff',{tx:clamp(MG.x+MG.dir*54,50,AW-50)})}},
   key(a,dt,t){const u=clamp(t/.3,0,1);MG.x=lerp(a.x0,a.tx,u);MG.y=lerp(a.y0,stand(),u)-sin(u*PI)*(calm?12:54);mrot(0,dt);mpose(u<1?{side:0,aL:[-1.9,-2.5],aR:[1.9,2.5],lL:[-.3,.4],lR:[.3,-.4]}:{side:0,aL:[-1.2,-1.8],aR:[1.2,1.8],lL:[-.2,.1],lR:[.2,-.1]},dt);if(!MG.f)mf('happy','grin',.3);if(t>1.5)mend()},
-  bed(a,dt,t){MG.dir=1;MG.x+=(RX.bedroom+322-MG.x)*Math.min(1,dt*8);const br=sin(T*1.6);MG.y+=(AP.fl-112-MG.y)*Math.min(1,dt*8);mrot(-1.4,dt,7);mpose({side:1,aL:[.5,1.1],aR:[.4,1.2],lL:[.03,0],lR:[-.03,0],head:-.12},dt);
+  bed(a,dt,t){MG.dir=1;MG.x+=(RX.bedroom+366-MG.x)*Math.min(1,dt*8);const br=sin(T*1.6);MG.y+=(AP.fl-112-MG.y)*Math.min(1,dt*8);mrot(-1.4,dt,7);mpose({side:1,aL:[.5,1.1],aR:[.4,1.2],lL:[.03,0],lR:[-.03,0],head:-.12},dt);
     AP.dk=clamp((AP.dk||0)+dt*.7,0,1);if(t>1.2&&!st.night){st.night=1;save();S.pop();[784,659,523,392].forEach((f,i)=>tone(f,.4,'sine',.13,0,i*.24))}mf('shut',br>0?'o':'smile',.2);
     if((a.z=(a.z||0)+dt)>3.4&&!RC.on){a.z=0;S.snore()}if(t>2.4&&!DM.b&&(a.d=(a.d||0)+dt)>1){a.d=0;newDream()}
     if(t>1.6&&!a.k){a.k=1;did('night');if(MG.clean&&MG.washed){did('bedtime');S.tada();confetti(RX.bedroom+320,AP.fl-300,46)}}},
@@ -1615,11 +1618,11 @@ function sitDown(quick){const x=RX.lounge+(TV.on?612:570);const f=()=>{mact('sit
 function tapSofa(){if(MG.act&&MG.act.n=='sit'){MG.act.b=.7;AP.sq=.3;AP.sqx=MG.x;S.boing();mf('happy','yell',.8);if(MG.act.z)say('What? I was not asleep!',1);return}S.pop();sitDown()}
 function tapBed(){if(MG.act&&MG.act.n=='bed'){wakeUp();return}S.pop();
   if(!MG.clean&&!AP.nagged){AP.nagged=1;AP.want='teeth';say('Bedtime! Oh! I have not brushed my teeth!',1);toDo(RX.bedroom+572,()=>mf('wide','o',2));if(!wish){wish={k:'teeth',n:0,c:0,t:0};mark('r:bath')}return}
-  toDo(RX.bedroom+560,()=>{if(st.fit!='pj'){st.fit='pj';save();confetti(MG.x,MG.y-60,10);S.pop()}say(pick('nn',['Night night! Sleep tight.','Time for bed. Night night!']),1);AP.look=RX.bedroom+318;mact('hopto',{tx:RX.bedroom+330,ty:AP.fl-120,r:-1.2,then:()=>{AP.sq=.3;AP.sqx=RX.bedroom+330;S.boing();RC.on&&RC.i!=5&&stopRec();mact('bed')}})})}
-function wakeUp(fn){DM.b=null;st.night=0;save();mf('happy','yell',1.2);[523,659,784].forEach((f,i)=>tone(f,.2,'triangle',.18,0,i*.1));say(pick('gm',['Good morning! What a lovely sleep!','Morning! I dreamed about ducks!','Wakey wakey! I am up!']),1);mact('wake',{then:fn})}
+  toDo(RX.bedroom+560,()=>{if(st.fit!='pj'){st.fit='pj';save();confetti(MG.x,MG.y-60,10);S.pop()}say(pick('nn',['Night night! Sleep tight.','Time for bed. Night night!']),1);AP.look=RX.bedroom+318;mact('hopto',{tx:RX.bedroom+366,ty:AP.fl-120,r:-1.2,then:()=>{AP.sq=.3;AP.sqx=RX.bedroom+330;S.boing();RC.on&&RC.i!=5&&stopRec();mact('bed')}})})}
+function wakeUp(fn){DM.b=null;st.night=0;save();mf('happy','yell',1.2);[523,659,784].forEach((f,i)=>tone(f,.2,'triangle',.18,0,i*.1));say(DM.last?'Good morning! I dreamed about today. '+BADGES[DM.last]+'!':pick('gm',['Good morning! What a lovely sleep!','Morning! I dreamed about ducks!','Wakey wakey! I am up!']),1);DM.last='';mact('wake',{then:fn})}
 const DMK=['duck','cake','pancake','pants','whale','rocket','turtle','crown'],DM=Object.assign(DMK,{b:null});
-function newDream(){DM.b={k:pick('dr',DMK.slice()),t:0,x:RX.bedroom+300,y:AP.fl-330}}
-function popDream(){const d=DM.b;if(!d)return;DM.b=null;S.pop();S.giggle();confetti(d.x,d.y,14);did('dream');say({duck:'Quack. Zzz.',cake:'Mmm, cake. Zzz.',pancake:'Pancakes. Zzz.',pants:'Flying pants! Zzz.',whale:'Hello, whale. Zzz.',rocket:'To the moon! Zzz.',turtle:'Slow down, turtle. Zzz.',crown:'King Grandad. Zzz.'}[d.k],1,.6)}
+function newDream(){const day=DAY.length&&Math.random()<.65?DAY[Math.random()*DAY.length|0]:'';DM.b={k:day||pick('dr',DMK.slice()),day,t:0,x:RX.bedroom+300,y:AP.fl-330}}
+function popDream(){const d=DM.b;if(!d)return;DM.b=null;S.pop();S.giggle();confetti(d.x,d.y,14);did('dream');if(d.day)DM.last=d.day;say(d.day?BADGES[d.day]+'... Zzz.':{duck:'Quack. Zzz.',cake:'Mmm, cake. Zzz.',pancake:'Pancakes. Zzz.',pants:'Flying pants! Zzz.',whale:'Hello, whale. Zzz.',rocket:'To the moon! Zzz.',turtle:'Slow down, turtle. Zzz.',crown:'King Grandad. Zzz.'}[d.k],1,.6)}
 function tapTub(){if(MG.act&&MG.act.n=='tub'){MG.act.sp=.6;S.splash(1);drops(MG.x+rnd(-60,60),AP.fl-150,20,.9);bubbles(MG.x,AP.fl-170,8);if(!calm&&Math.random()<.4)wetLens(6);mf('happy','yell',.8);if(Math.random()<.4)say(pick('tb',['Splish splash!','Rub a dub dub!','Mind the duck!']));return}S.fill();S.pop();say(pick('bt2',['Bath time! Bubbles, please!','Run the bath! Splashy splash!']),1);toDo(RX.bath+334,()=>{st.fit='swim';save();mact('hopto',{tx:RX.bath+452,ty:AP.fl-110,then:()=>{S.splash(1.2);drops(RX.bath+452,AP.fl-150,26,1);AP.fill=1;mact('tub')}})})}
 function tapLoo(){if(MG.act&&MG.act.n=='loo'){S.parp(rnd(.6,1.6));MG.act.pk=.9;mf('wide','o',.8);S.giggle();return}S.pop();say(pick('lo',['Oh! I need a wee!','Quick! Quick! The toilet!']),1);toDo(RX.bath+150,()=>mact('hopto',{tx:RX.bath+92,ty:AP.fl-88,then:()=>mact('loo')}))}
 function flush(){noise(1.5,.3,1500,'bandpass',260);S.bub();AP.flush=1.2;MG.germs=1;did('loo');sceneTimer(()=>{if(MG.germs)say('Now wash your hands!',1)},900);if(!wish){wish={k:'hands',n:0,c:0,t:0};mark('r:bath')}}
@@ -1644,12 +1647,12 @@ function tapDoors(){AP.bd=3;S.whoosh();toDo(RX.lounge+128,()=>{MG.dir=1;mf('happ
 function tapTeddy(){AP.td=.8;tone(420,.25,'triangle',.16,260);S.squeak();say(pick('ted',['Teddy says hello!','A cuddle for Teddy!','Shh! Teddy is sleepy.']),1,1.3)}
 function nextHatHome(){const h=hatsOpen(),i=(h.indexOf(st.hat)+1)%h.length;if(h.length<2){S.boing();say('Find more badges to win hats!',1);return}st.hat=h[i];save();S.pop();mf('happy','grin',1);say(st.hat=='none'?'No hat!':pick('hat',['Ooh, a new hat!','How do I look?','A hat! Very smart.']),1)}
 const WR={pancake:'kitchen',sandwich:'kitchen',toast:'kitchen',tea:'kitchen',vinyl:'lounge',telly:'lounge',door:'hall',piano:'toys',hopper:'toys',bath:'bath',teeth:'bath',hands:'bath',loo:'bath',night:'bedroom'};
-function flatWish(){const late=playT>540&&!dried;if(late)dried=1;return late?'night':pick('wf',['pancake','sandwich','toast','tea','vinyl','telly','door','piano','hopper','bath'])}
+function flatWish(){const late=playT>540&&!dried;if(late)dried=1;return late?'night':st.night?pick('wfn',['tea','bath','teeth','night']):pick('wf',['pancake','sandwich','toast','tea','vinyl','telly','door','piano','hopper','bath'])}
 
 function nearMG(x,y){const h=MG.rl*MG.dir,ax=MG.x-sin(h)*70*GS,ay=MG.y+cos(h)*70*GS,dx=MG.hx-ax,dy=MG.hy-ay,u=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x-ax-dx*u,y-ay-dy*u)<(Math.hypot(x-MG.hx,y-MG.hy)<60?62:36)}
 function flatDown(x,y,p){
   AP.intent++;
-  const defer=fn=>{p.lead=1;p.action=fn};
+  const defer=fn=>{p.lead=1;p.action=fn;p.t0=T};
 
   if(wish&&!makingSandwich()&&Math.hypot(x-AP.cx-AP.vw+78,y-wishY(AP))<62){S.pop();say(ask(wish),1);wish.w=.4;const k=WR[wish.k];if(k&&(!MG.act||MG.act.n==='sit'))goRoom(k);return}
   if(DM.b&&Math.hypot(x-DM.b.x,y-DM.b.y)<74){defer(popDream);return}
@@ -1665,7 +1668,7 @@ function flatDown(x,y,p){
   if(nearMG(x,y)&&!inner){if(SW.on&&SW.s.length&&MG.act&&MG.act.n=='sand'){biteSand();return}p.grab=1;p.action=()=>tapMG(x,y);return}
   if(nearMG(x,y)&&inner){const n=MG.act.n;p.grab=n!='bed';p.lead=n=='bed';p.action=()=>{if(MG.act?.n!==n)return;if(n=='sit'&&y<MG.y-50*GS){tapMG(x,y);return}({bed:tapBed,tub:tapTub,loo:tapLoo,sit:tapSofa,basin:tapBasin})[n]()};return}
   if(y<AP.fl-560){const i=upDuck(x);if(i>=0){S.quack(i);UP[i]=.7;S.pop();return}}
-  for(const h of HOT){const x0=RX[h[0]]+h[1],y1=AP.fl-h[2];if(x>x0&&x<x0+h[3]&&y>y1&&y<y1+h[4]){defer(()=>{AP.seen.add(h);AP.hint=null;AP.wob=h;AP.wt=.35;h[5]()});return}}
+  for(const h of HOT){const x0=RX[h[0]]+h[1],y1=AP.fl-h[2];if(x>x0&&x<x0+h[3]&&y>y1&&y<y1+h[4]){AP.wob=h;AP.wt=.3;AP.hint=null;tone(520,.05,'sine',.05);defer(()=>{AP.seen.add(h);AP.hint=null;AP.wob=h;AP.wt=.35;h[5]()});return}}
   // anywhere else: he comes along
   S.pop();part({x,y:Math.max(y,AP.fl-8),vx:0,vy:-60,g:0,r:9,k:'rgba(255,255,255,.8)',l:.4});p.lead=1;const n=MG.act&&MG.act.n;if(MG.goal&&MG.goal.fn){MG.hurry=1.2;return}if(n&&!(n=='sit'||n=='tub'||n=='cook'||n=='sand'||n=='hop')||n&&y<AP.fl-30){if(n=='bed')defer(()=>{if(!DM.b&&MG.act?.n=='bed')newDream()});else if(!MG.f&&['sit','tub','cook'].includes(n))mf('happy','yell',.6);return}p.wx=x}
 function tapMG(x,y){const h=Math.hypot(x-MG.hx,y-MG.hy)<62;if(PN.hat>0){PN.hat=0;S.munch();mf('happy','chew',1);say('Yum! Hat pancake!',1);return}
@@ -1685,6 +1688,7 @@ function flatUp(p,gone){
   if(p.scr&&!p.moved2&&p.tap)p.tap()}
 
 function stepFlat(dt){
+  for(const p of ptr.values())if(p.action&&p.lead&&!p.pan&&T-p.t0>.32){const f=p.action;p.action=null;lastIn=performance.now();f()}
   if(AP.welcome>0&&(AP.welcome-=dt)<=0&&!AP.intent&&!MG.act&&!MG.goal)walk(RX.lounge+HOME_X.lounge,()=>{AP.look=RX.lounge+LOOK_X.lounge});
   if(MG.unroll>0&&(MG.unroll-=dt)<=0){MG.roll=0;S.whoosh()}
 
@@ -1767,6 +1771,7 @@ ROOMBG.roomKey=()=>[AP.s,AP.vw,D,VH,barH,st.night].join();
 function roomCv(k){let r=AP.rm[k];const key=ROOMBG.roomKey();if(r&&r.key==key)return r;const q=AP.s*D,c=document.createElement('canvas');c.width=Math.ceil(RW[k]*q)+1;c.height=cv.height;const g=c.getContext('2d');g.scale(q,q);g.translate(0,AP.fl);ROOMBG[k](g,RW[k],AP.fl);wallCut(g);g.translate(RW[k],0);wallCut(g);return AP.rm[k]={key,c}}
 
 // ----- the parts that move: b behind him, f in front -----
+function plate(c){const C=PN;c.save();c.translate(342,-142);c.scale(1+(C.pl>0?.12*sin(C.pl*30):0),1);E(c,0,0,34,6,'#fff',0,INK,3);for(let i=0;i<C.n;i++)E(c,(i%2)*3-1,-6-i*8,27,6,i%2?'#f0be68':'#e2a457',0,INK,2.5);if(C.n){E(c,2,-10-C.n*8,8,5,'#ffe88a',0,INK,2)}c.restore();}
 const RDYN={
   kitchen:{b(c){const f=FR.o,C=PN;
     // fridge
@@ -1776,7 +1781,7 @@ const RDYN={
     if(C.st<=1){c.save();c.translate(244+(C.sw>0?3*sin(T*40):0),-148);P(c,'M-34 -26L34 -26Q30 0 14 2L-14 2Q-30 0 -34 -26Z','#ff9a5c',INK,3.5);if(C.st==1){E(c,0,-26,33,8,'#fff1c9',0,INK,3);const s=C.sw>0?9*sin(T*16):4;L(c,[s,-24,16+s,-62],INK,8);L(c,[s,-24,16+s,-62],'#e8bd84',4)}else{E(c,0,-26,33,8,'#d97b42',0,INK,3);E(c,-8,-32,9,11,'#fff',.3,INK,2.5);E(c,10,-31,9,11,'#fff3dc',-.3,INK,2.5)}c.restore()}
     else{for(let i=0;i<5;i++)E(c,208+i*12,-148,4,7+3*sin(T*20+i),i%2?'#5cc3f5':'#8fdcff');const j=C.ft<.12&&C.fy>4?-10:0;L(c,[262,-160+j,306,-164+j],INK,12);L(c,[262,-160+j,306,-164+j],'#5a3a28',7);P(c,`M194 ${-168+j}L270 ${-168+j}Q266 ${-150+j} 250 ${-150+j}L214 ${-150+j}Q198 ${-150+j} 194 ${-168+j}Z`,'#39424b',INK,3.5);if(C.st==2&&!C.stick&&!C.fy)E(c,232,-168,30,5,C.fl?'#e9b25a':'#fff1c9',0,INK,2.5)}
     // the plate
-    c.save();c.translate(342,-142);c.scale(1+(C.pl>0?.12*sin(C.pl*30):0),1);E(c,0,0,34,6,'#fff',0,INK,3);for(let i=0;i<C.n;i++)E(c,(i%2)*3-1,-6-i*8,27,6,i%2?'#f0be68':'#e2a457',0,INK,2.5);if(C.n){E(c,2,-10-C.n*8,8,5,'#ffe88a',0,INK,2)}c.restore();
+    if(!(MG.act&&MG.act.n=='cook'))plate(c);
     // toaster, kettle
     const td=TO.t>0;R(c,562,-194,60,52,12,'#ff7a6b',INK,3.5);R(c,572,-200,40,8,3,'#39424b',INK,2);if(!TO.s.length&&!td){R(c,574,-214,14,16,3,'#f7d9a3',INK,2);R(c,594,-214,14,16,3,'#f7d9a3',INK,2)}R(c,554,-182+(td?22:0),10,8,2,'#39424b',INK,2);if(td)E(c,592,-168,16,8,'rgba(255,200,80,.6)');
     const kw=KE.t>0&&KE.t<1.6?2*sin(T*60):0;c.save();c.translate(640+kw,-142);P(c,'M-19 0L-15 -40Q0 -54 15 -40L19 0Z','#6fb7f0',INK,3.5);P(c,'M-15 -36Q-34 -46 -28 -14',0,INK,6);P(c,'M14 -34L27 -44',0,INK,8);E(c,0,-50,5,5,'#fff',0,INK,2.5);c.restore();
@@ -1863,9 +1868,9 @@ function drawFlat(){
   for(const p of ptr.values())if(p.ing){c.save();c.translate(p.ix,p.iy-26);c.scale(1.6,1.6);ingIcon(c,p.ing);c.restore()}
   if(o.lamp){for(const[r,x,y]of[['lounge',444,-280],['bedroom',566,-146]])if(vis.includes(r)){const g=c.createRadialGradient(RX[r]+x,o.fl+y,10,RX[r]+x,o.fl+y,190);g.addColorStop(0,'rgba(255,236,150,.5)');g.addColorStop(1,'rgba(255,236,150,0)');c.fillStyle=g;c.fillRect(RX[r]+x-190,o.fl+y-190,380,380)}}
   if(TV.on&&RC.i==1&&RC.on||RC.on&&RC.i==1){for(let i=0;i<4;i++){c.save();c.globalAlpha=.16;c.translate(o.cx+o.vw/2,o.fl-560);c.rotate(sin(T*1.6+i*1.5)*.8);P(c,'M-6 0L-80 900L80 900L6 0Z',['#ff4d9a','#ffe14d','#3fd0ff','#51cf66'][i]);c.restore()}}
-  const dk=Math.max(o.dk||0,0);if(dk>.01){c.fillStyle='rgba(16,18,62,'+(.5*dk)+')';c.fillRect(o.cx-10,-10,o.vw+20,o.H+20);
+  const dk=Math.max(o.dk||0,0);if(dk>.01){c.fillStyle='rgba(16,18,62,'+(.36*dk)+')';c.fillRect(o.cx-10,-10,o.vw+20,o.H+20);
     for(let i=0;i<3;i++){const u=(T*.4+i/3)%1;c.globalAlpha=(1-u)*dk;txt(c,'Z',MG.hx-10-u*30,MG.hy-40-u*80,22+u*34,'#fff',INK,7);c.globalAlpha=1}
-    const d=DM.b;if(d){const u=Math.min(1,d.t*2,(9-d.t)*2),y=d.y+6*sin(T*1.6);c.save();c.translate(d.x,y);c.scale(u,u);E(c,-46,74,9,9,'#fff',0,INK,3);E(c,-62,96,5,5,'#fff',0,INK,2.5);P(c,'M-74 0C-86 -50 -36 -70 -10 -60C18 -84 74 -62 70 -18C96 22 54 66 18 56C-18 76 -80 52 -74 0Z','#fff',INK,4);if(d.k=='pants')pants(c,0,-2,1.5,'#a77be8');else if(d.k=='crown'){c.translate(0,20);head(c,{eye:'happy'},{hat:'crown',t:1})}else if(d.k=='rocket'){c.scale(1.5,1.5);c.rotate(.4);rocket(c)}else{c.scale(1.1,1.1);icon(c,d.k)}c.restore()}}
+    const d=DM.b;if(d){const u=Math.min(1,d.t*2,(9-d.t)*2),y=d.y+6*sin(T*1.6);c.save();c.translate(d.x,y);c.scale(u,u);E(c,-46,74,9,9,'#fff',0,INK,3);E(c,-62,96,5,5,'#fff',0,INK,2.5);P(c,'M-74 0C-86 -50 -36 -70 -10 -60C18 -84 74 -62 70 -18C96 22 54 66 18 56C-18 76 -80 52 -74 0Z','#fff',INK,4);if(d.day){c.scale(1.05,1.05);icon(c,d.day)}else if(d.k=='pants')pants(c,0,-2,1.5,'#a77be8');else if(d.k=='crown'){c.translate(0,20);head(c,{eye:'happy'},{hat:'crown',t:1})}else if(d.k=='rocket'){c.scale(1.5,1.5);c.rotate(.4);rocket(c)}else{c.scale(1.1,1.1);icon(c,d.k)}c.restore()}}
   drawParts(c);setT(o.s);if(!makingSandwich())drawWish(c,o);
 }
 function guest(c){const g=GU,w=g.w,z=MG.act&&MG.act.n=='bed';c.save();c.translate(g.x,AP.fl);E(c,0,4,w=='duckfam'?70:36,6,'rgba(60,30,10,.2)');if(w=='duckfam'){for(let i=0;i<4;i++){c.save();c.translate((1.5-i)*-38*g.d,-24-(g.h?14*Math.abs(sin(T*9+i*.8)):0));c.scale(g.d*(i?.75:1),i?.75:1);duck(c,T,i);c.restore()}}else{const k={sheep:[1.25,-46],octo:[.85,-50],gull:[1.2,-40],turtle:[1.25,-26],penguin:[1.35,-46]}[w];c.translate(0,k[1]-g.h);if(RC.on)c.rotate(.12*sin(RC.ph*PI));c.scale(k[0]*g.d,k[0]);w=='sheep'?sheep(c,T):w=='octo'?octo(c,T,g.j>0):w=='gull'?gull(c,T,0,g.j>0):w=='turtle'?turtle(c,T,2):penguin(c,T)}c.restore();if(z){const u=(T*.4)%1;c.globalAlpha=1-u;txt(c,'Z',g.x+30+u*20,AP.fl-90-u*50,18+u*20,'#fff',INK,6);c.globalAlpha=1}}
@@ -1876,13 +1881,14 @@ function hints(c){ // a bouncing finger shows the next step
   if(KE.ready)h(RX.kitchen+650,AP.fl-210);
   if(makingSandwich()&&!SW.s.length)h(boardX()-tc(),AP.fl-325);
   if(!makingSandwich()&&wish&&PT[wish.k]&&!MG.act&&!MG.goal&&TU.n<0){const q=PT[wish.k],x=(q[1]?RX[q[0]]+q[1]:hopX());if(x>AP.cx&&x<AP.cx+AP.vw)h(x,AP.fl-q[2])}
-  if(MG.act&&MG.act.n=='cook'&&!PN.fy&&PN.stick<=0&&PN.sw<=0){if(PN.st==1||PN.st==2)h(RX.kitchen+196,AP.fl-206);else if(PN.st==3)h(RX.kitchen+342,AP.fl-170-PN.n*8)}
+  if(MG.act&&MG.act.n=='cook'&&!PN.fy&&PN.stick<=0&&PN.sw<=0){if(PN.st==1||PN.st==2)h(RX.kitchen+196,AP.fl-206);else if(PN.st==3)h(RX.kitchen+398,AP.fl-168)}
 }
 function drawMG(c){
   const a=MG.act,n=a?a.n:'',f=st.fit=='swim'||n=='tub'?0:st.fit,s=n=='sit'||n=='loo';
   E(c,MG.x,AP.fl+5,n=='hop'?52:44,7,'rgba(60,30,10,'+(['bed','tub','sit','loo'].includes(n)?0:.22*clamp(1-(stand()-MG.y)/260,.2,1))+')');
   if(n=='hop'){c.save();c.translate(MG.x,AP.fl+a.h);c.rotate(.1*sin(T*5));hopper(c,a.sq>0?1:0);c.restore()}
   const pp=MG.pose||{};grandad(c,{x:MG.x,y:MG.y,s:GS,flip:Math.abs(MG.fd)<.18?(MG.fd<0?-.18:.18):MG.fd,rot:MG.rl+(MG.shk>0?.12*sin(T*50):0),t:T,p:pp,fit:f,hat:n=='bed'?'night':st.hat=='none'?0:st.hat,foam:MG.foam,face:MG.f||(n=='bed'?{eye:'shut',mouth:'smile'}:{lx:MG.goal?.6:0})});
+  if(n=='cook'){c.save();c.translate(RX.kitchen,AP.fl);plate(c);c.restore()}
   if(PN.hat>0){c.save();c.translate(MG.hx,MG.hy-44*GS);c.rotate(.08*sin(T*6));P(c,'M-44 0Q-40 -14 0 -15Q40 -14 44 0Q46 18 36 14Q30 2 18 5Q0 12 -18 5Q-32 2 -38 16Q-48 14 -44 0Z','#e9b25a',INK,3.5);c.restore()}
   if(MG.brush){c.save();c.translate(MG.hx+8+6*sin(T*22),MG.hy+24*GS);R(c,-6,-5,52,9,4,'#ff5c8a',INK,3);R(c,-10,-12,18,12,3,'#fff',INK,2.5);c.restore()}
   if(MG.shine>0){const u=1+.3*sin(T*12);c.save();c.translate(MG.hx+14,MG.hy+26);c.scale(u,u);c.rotate(T*2);P(c,'M0 -20L5 -5L20 0L5 5L0 20L-5 5L-20 0L-5 -5Z','#fff','#ffd62e',3);c.restore()}
@@ -1988,7 +1994,7 @@ function tick(dt){
   if(AP.ride&&scene=='home'&&!trans){AP.ride=0;liftGo()}
   if(scene!='home'&&performance.now()-lastIn<9000)playT+=dt;if(wish&&wish.k=='home'&&wish.t>25){wish=null;wishT=20;mark()}
   if(sleepy&&scene=='home'&&!trans){sleepy=0;st.night=1;save();did('night');say('All dry! Night night!',1);[784,659,523,392].forEach((f,i)=>tone(f,.4,'sine',.16,0,i*.22))}
-  if(scene!='home'&&scene!='dress'&&!trans&&!wish&&(scene!='pool'||(!ev&&!drain&&!tidy))&&(scene!='beach'||!BS.wave)&&performance.now()-lastIn<20000&&(wishT-=dt)<0&&!(F&&!F.fin&&scene=='cafe')&&!(scene=='flat'&&(MG.act||MG.goal||VI||makingSandwich()||st.night)))newWish();
+  if(scene!='home'&&scene!='dress'&&!trans&&!wish&&(scene!='pool'||(!ev&&!drain&&!tidy))&&(scene!='beach'||!BS.wave)&&performance.now()-lastIn<20000&&(wishT-=dt)<0&&!(F&&!F.fin&&scene=='cafe')&&!(scene=='flat'&&(MG.act||MG.goal||VI||makingSandwich())))newWish();
   stepParts(dt);
   const idle=performance.now()-lastIn;if(scene!='home'&&!trans&&idle>6500&&idle<24000&&(nudge-=dt)<0){nudge=3.4;const b=[...document.querySelectorAll('#bar button')],e=b[Math.random()*b.length|0];if(e){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}}
 }
