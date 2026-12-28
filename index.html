@@ -88,7 +88,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 @media(orientation:landscape) and (max-height:500px){#bar[data-k=flat]{padding-bottom:max(4px,env(safe-area-inset-bottom))}}
 </style>
 </head>
-<body><a id="versions" href="#choices">‹ Versions</a><button id="ver" type="button" aria-label="Version 1.1.1. Tap five times to get the newest version">v1.1.1</button><div class="sea" id="boot"><section><img src="icon.png" alt="" onerror="this.hidden=true"><h1>Grandad<span>Overboard</span></h1></section><footer role="status"><div id="stage">Loading game…</div><i></i><a hidden href="">Retry</a></footer></div><dialog id="choices" aria-label="Game versions">Grandad Overboard<button type="button" autofocus>Continue playing</button><a href="original.html">Play original</a></dialog>
+<body><a id="versions" href="#choices">‹ Versions</a><button id="ver" type="button" aria-label="Version 1.1.2. Tap five times to get the newest version">v1.1.2</button><div class="sea" id="boot"><section><img src="icon.png" alt="" onerror="this.hidden=true"><h1>Grandad<span>Overboard</span></h1></section><footer role="status"><div id="stage">Loading game…</div><i></i><a hidden href="">Retry</a></footer></div><dialog id="choices" aria-label="Game versions">Grandad Overboard<button type="button" autofocus>Continue playing</button><a href="original.html">Play original</a></dialog>
 <div class="sr" id="actions" role="group" aria-label="Game actions"></div><div class="sr" id="spoken" role="status"></div>
 <script>
 const boot=document.querySelector('#boot'),stage=document.querySelector('#stage'),versions=document.querySelector('#versions'),ver=document.querySelector('#ver');
@@ -96,7 +96,7 @@ const choices=document.querySelector('#choices');
 versions.onclick=e=>{e.preventDefault();choices.showModal()};
 choices.querySelector('button').onclick=()=>choices.close();
 // five taps fetch fresh copies of every page, then reload; saves are never touched
-{const V='v1.1.1',say_=t=>ver.textContent=t;let n=0,t=0,busy=0;
+{const V='v1.1.2',say_=t=>ver.textContent=t;let n=0,t=0,busy=0;
 const address=new URL(location.href),expected=address.searchParams.get('fresh');
 if(expected){address.searchParams.delete('fresh');history.replaceState(null,'',address);say_(expected===V?'✓ Verified '+V:'Update pending. Retry');setTimeout(()=>say_(V),5000)}
 ver.addEventListener('click',async()=>{if(busy)return;clearTimeout(t);t=setTimeout(()=>{n=0;say_(V)},2500);if(++n<5){if(n>1)say_(5-n+' more');return}
@@ -436,6 +436,7 @@ try{
   if(typeof o.draft==='string'&&/^[0-2][3-7]{0,8}$/.test(o.draft))st.draft=o.draft;
   if(typeof o.socks==='string'&&/^[012]{1,3}$/.test(o.socks))st.socks=o.socks;
   if(Array.isArray(o.mem))st.mem=o.mem.filter(x=>typeof x==='string').slice(-8);st.advanced=o.advanced===true;
+  if(Number.isSafeInteger(o.leakDay)&&o.leakDay>=0&&o.leakDay<1e7)st.leakDay=o.leakDay;if(Number.isSafeInteger(o.leak)&&o.leak>=0&&o.leak<8)st.leak=o.leak;
   for(const k in st.gear)if(o.gear?.[k]===1)st.gear[k]=1;
   if(o.b&&typeof o.b==='object')st.b=Object.fromEntries(Object.entries(o.b).filter(([,v])=>v===1));
  }else if(current!==null)canSave=false;
@@ -1765,7 +1766,7 @@ function flatDown(x,y,p){
 
   if(!MG.act&&!MG.goal&&wish&&!makingSandwich()&&Math.hypot(x-AP.cx-AP.vw+78,y-wishY(AP))<62){S.pop();say(ask(wish),1);wish.w=.4;const k=WR[wish.k];if(k&&(!MG.act||MG.act.n==='sit'))goRoom(k);return}
   if(DM.b&&Math.hypot(x-DM.b.x,y-DM.b.y)<74){defer(popDream);return}
-  if((!MG.act&&!MG.goal||TD.k==="looduck"&&act_()==="sit")&&TD.k&&dayDown(x,y,p,defer))return;
+  if((!MG.act||TD.k==="leak"&&!fiddly()||TD.k==="looduck"&&act_()==="sit")&&TD.k&&dayDown(x,y,p,defer))return;
   if(makingSandwich()&&!SW.lid)for(let i=0;i<8;i++){const q=trayAt(i);if(Math.abs(x-q[0])<tc()/2&&Math.abs(y-q[1])<tc()/2){p.ing=ING[i];p.ix=x;p.iy=y;return}}
   if(RC.fly<=0)for(let i=0;i<7;i++){const q=sleeveAt(i);if(Math.abs(x-q[0])<recordStep()/2&&Math.abs(y-q[1])<Math.max(31,recordStep()/2)){defer(()=>{if(RC.fly>0)return;playRec(i);if(!MG.act&&roomOf(MG.x)!='lounge')walk(RX.lounge+470)});return}}
   const v=vinylAt();if(RC.on&&Math.abs(x-v[0]+18)<62&&Math.abs(y-v[1])<34){p.scr=1;p.tap=()=>stopRec();return}
@@ -2060,25 +2061,32 @@ function seekHint(){
 // ----- a different silly thing every day -----
 const TK=['leak','looduck','dark','bday','hic'],TD={k:'',t:0,n:0,d:[],q:0,cake:0};
 const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-function prepDay(){today();TD.tx=TD.ty=TD.lx=TD.ly=undefined;TD.j=TD.up=TD.fly=0;TD.t=0;TD.n=0;TD.q=0;TD.cake=0;TD.said=0;TD.out=0;TD.x=0;TD.index=st.tn;TD.k=TK[TD.index];
-  TD.d=TD.k=='leak'?[['kitchen',452],['lounge',560],['bedroom',300]].map(q=>({r:q[0],x:RX[q[0]]+q[1],on:0,p:Math.random()})):TD.k=='bday'?[['kitchen',420,400],['lounge',330,440],['hall',238,430],['toys',330,360],['bedroom',360,480]].map((q,i)=>({r:q[0],x:RX[q[0]]+q[1],y:Math.min(q[2],AP.fl-130),i,pop:0})):[]}
+function prepDay(){today();if(TK[st.tn]=='leak'&&st.leakDay===st.day)st.tn=(st.tn+1)%5;TD.fin=TD.age=0;TD.tx=TD.ty=TD.lx=TD.ly=undefined;TD.j=TD.up=TD.fly=0;TD.t=0;TD.n=0;TD.q=0;TD.cake=0;TD.said=0;TD.out=0;TD.x=0;TD.index=st.tn;TD.k=TK[TD.index];
+  TD.d=TD.k=='leak'?[['kitchen',452],['lounge',560],['bedroom',300]].map((q,i,a)=>{const m=st.leak||0,on=m>>i&1?1+a.filter((_,j)=>j<i&&m>>j&1).length:0;return{r:q[0],x:RX[q[0]]+q[1],i,on,done:!!on,stop:0,p:Math.random()}}):TD.k=='bday'?[['kitchen',420,400],['lounge',330,440],['hall',238,430],['toys',330,360],['bedroom',360,480]].map((q,i)=>({r:q[0],x:RX[q[0]]+q[1],y:Math.min(q[2],AP.fl-130),i,pop:0})):[]}
 function dayDone(s){TD.k='';TD.out=32;wishT=18;st.tn=(TD.index+1)%5;st.advanced=true;save();S.tada();confetti(AP.cx+AP.vw/2,AP.H*.35,46);mf('happy','yell',2);say(s,1);did('today');mark(wish&&WR[wish.k]?'r:'+WR[wish.k]:undefined)}
 const dayRoom=()=>TD.k=='leak'||TD.k=='bday'?(TD.d.find(q=>!(q.on||q.pop))||{}).r:TD.k=='looduck'?'bath':TD.k=='dark'?'hall':'';
 const DSAY={leak:'Drip, drip, drip! The ducks upstairs have flooded the bath! Can you find three drips?',looduck:'I can hear quacking in the bathroom!',dark:'Torch time! I have my torch. Find the yellow star in the hall!',bday:'It is my birthday! Can you pop my five balloons?',hic:'Hic! Oh dear! I have got the hiccups. Tap me and pull a funny face!'};
 function freePlay(){return !MG.act&&!MG.goal&&!VI&&!(AP.ringing>0)&&!AP.pan&&!wish&&!trans&&!makingSandwich()&&TU.n<0&&!KE.ready}
 function torchGame(){return TD.k==='dark'&&!st.night&&freePlay()&&TD.said}
-function stepDay(dt){const t=TD;if(!t.k&&!MG.act&&!MG.goal&&!VI){t.out=Math.max(0,t.out-dt);if(!t.out&&freePlay())prepDay();return}
+function leakFixed(){st.leak=0;st.leakDay=dayNo();st.tn=(TD.index+1)%5;st.advanced=true;save()}
+function stepLeak(dt){const t=TD;if(t.k!='leak')return;
+  for(const q of t.d){if(q.done)continue;const o=q.p;q.p+=dt/1.15;if(q.on)q.stop+=dt;
+    if(q.p>=1){q.p%=1;if(!hid()&&act_()!='count'&&q.x>AP.cx&&q.x<AP.cx+AP.vw){if(!q.on&&!st.quiet&&T-(q.last||0)>5){q.last=T;tone(260,.12,'sine',.12,180)}drops(q.x,AP.fl+(q.on?-34:6),3,.25)}if(q.on&&q.stop>.9){q.done=true;tone(500+q.on*170,.16,'sine',.14,900+q.on*170)}}}
+  if(t.fin>0){if((t.fin-=dt)<=0)dayDone('Three buckets! No more drips! Quack quack, sorry, say the ducks.');return}
+  if(!MG.act&&(t.age+=dt)>90){leakFixed();dayDone('The ducks have turned off their taps! No more drips!')}}
+function stepDay(dt){stepLeak(dt);const t=TD;if(!t.k&&!MG.act&&!MG.goal&&!VI){t.out=Math.max(0,t.out-dt);if(!t.out&&freePlay())prepDay();return}
  if(!freePlay())return;
  if(!t.k)return;
+ if(t.fin>0)return;
  if(t.index!==st.tn&&!t.n&&!t.cake&&!t.d.some(q=>q.on||q.pop)){prepDay();return}
  if(st.night&&t.k==='dark'){t.said=0;t.t=0;return}
  t.t+=dt;
  if(t.k==='dark'&&t.t>35||t.k==='hic'&&t.t>28){dayDone(t.k==='dark'?'Sunshine again!':'A little sip and my hiccups are gone!');return}
   if(!t.said&&t.t>(t.k=='dark'?2.6:5)&&!MG.goal&&!MG.act){t.said=1;if(t.k=='dark')S.ding();if(t.k=='bday')[0,0,2,0,5,4].forEach((n,i)=>tone(hz(n+3),.28,'triangle',.14,0,i*.24));say(DSAY[t.k],1);const r=dayRoom();if(r&&!wish)mark('r:'+r)}
-  if(t.k=='leak')for(const q of t.d){const o=q.p;q.p=(q.p+dt/1.15)%1;if(q.p<o&&q.x>AP.cx&&q.x<AP.cx+AP.vw){if(!q.on&&!st.quiet&&t.t-(q.last||0)>5){q.last=t.t;tone(q.on?500+q.on*170:260,.12,'sine',.12,q.on?900+q.on*170:180)}drops(q.x,AP.fl+(q.on?-34:6),3,.25)}}
   if(t.k=='hic'&&(t.q-=dt)<0&&!['held','fall','bed','count','hide'].includes(act_())){t.q=6+t.t*.35;tone(420,.1,'square',.09,880);tone(260,.08,'triangle',.12,200,.1);mf('wide','o',.5);t.j=.3}t.j=Math.max(0,(t.j||0)-dt)}
+const fiddly=()=>['wash','deco','sand','count','hide','held','fall','bed','bake'].includes(act_());
 function dayDown(x,y,p,defer){const t=TD,f=AP.fl;
-  if(t.k=='leak'){for(const q of t.d)if(!q.on&&near(x,q.x,46)&&y>f-96){defer(()=>{if(q.on||t.k!='leak')return;const n=q.on=1+t.d.filter(o=>o.on).length;S.boing();tone(300,.3,'triangle',.15);pop(''+n,q.x,f-170,90);if(n==3)sceneTimer(()=>t.k=='leak'&&dayDone('Three buckets! No more drips! Quack quack, sorry, say the ducks.'),900);else{say(NUM[n]+' bucket'+(n>1?'s':'')+'! Find the next drip!',1);const r=dayRoom();if(r&&!wish)mark('r:'+r)}});return 1}}
+  if(t.k=='leak'){for(const q of t.d)if(!q.on&&near(x,q.x,52)&&(y>f-96||y<f-440&&y>f-560)){defer(()=>{if(q.on||t.k!='leak')return;const n=q.on=1+t.d.filter(o=>o.on).length;q.stop=0;t.age=0;st.leak=(st.leak||0)|1<<q.i;save();S.boing();S.pop();tone(300,.3,'triangle',.15);pop(''+n,q.x,f-170,90);if(n==3){leakFixed();t.fin=2.2;mark()}else{say(NUM[n]+' bucket'+(n>1?'s':'')+'! Find the next drip!',1);const r=dayRoom();if(r&&!wish)mark('r:'+r)}});return 1}}
   if(t.k=='looduck'&&near(x,RX.bath+92,60)&&y>f-240&&y<f-20){defer(()=>{if(t.k!=='looduck')return;t.n++;t.up=.6;S.quack(t.n*2);S.splash(.5);drops(RX.bath+92,f-110,12,.6);pop(''+t.n,RX.bath+150,f-260,70);if(t.n<3)say(['A duck! In my loo!','Come out, ducky! Again!'][t.n-1],1);else{t.fly=.01;dayDone('Off you go, ducky! Back in the bath!')}});return 1}
   if(torchGame()){t.tx=x;t.ty=y;p.torch=1;if(near(x,RX.hall+238,56)&&y>f-452&&y<f-320){defer(()=>{if(t.k!='dark')return;S.ding();tone(120,.2,'square',.12,700);dayDone('Click! Hooray! The lights are back on!')});return 1}}
   if(t.k=='bday'){if(t.cake&&near(x,t.x,80)&&y>f-200){defer(()=>{if(t.k!='bday'||t.n<1)return;t.n--;noise(.25,.2,900,'bandpass',2600);S.pop();part({x:t.x+(t.n-2)*20,y:f-170,vy:-60,g:-20,r:7,k:'rgba(255,255,255,.8)',l:.8});if(t.n>0)say(t.n+' candle'+(t.n>1?'s':'')+' left! Blow!',1);else dayDone('Happy birthday to me! I am a hundred and four!')});return 1}
@@ -2172,7 +2180,7 @@ function newBack(c){const f=AP.fl,see=(x,m=90)=>x>AP.cx-m&&x<AP.cx+AP.vw+m,at=(x
   if(torchGame())at(RX.hall+238,-386,()=>{E(c,0,0,51,51,'#65d9ff',0,INK,4);star_(c,calm?40:40+3*sin(T*4),'#ffe14d')});
   if(TD.k=='bday'){const a=Math.floor(AP.cx/44)-1;for(let i=a;i<a+AP.vw/44+3;i++){const x=i*44,y=f-508+8*Math.abs((i%4+4)%4-2);P(c,`M${x} ${y}L${x+40} ${y}L${x+20} ${y+36}Z`,['#ff5c8a','#ffd62e','#3fb6ff','#51cf66','#a77be8'][(i%5+5)%5],INK,2.5)}}
   if(!hid()&&TD.k=='bday')for(const q of TD.d)if(!q.pop)at(q.x+(calm?0:5)*sin(T*1.3+q.i),-q.y+(calm?0:7)*sin(T*1.7+q.i),()=>{L(c,[0,6,5,40,-4,74],INK,2.5);E(c,0,-30,34,40,['#ff5c8a','#ffd62e','#3fb6ff','#51cf66','#a77be8'][q.i],0,INK,3.5);P(c,'M-6 12L6 12L0 4Z','#fff',INK,2.5);E(c,-12,-44,7,11,'rgba(255,255,255,.65)',.5)});
-  if(!hid()&&TD.k=='leak')for(const q of TD.d)if(q.on!==undefined&&see(q.x)){E(c,q.x,f-514,26,7,'#8fb9d6');if(!q.on)E(c,q.x,f+10,44+4*sin(T*3),9,'rgba(90,190,245,.75)',0,'#3f9fdc',2.5)}
+  if(!hid()&&TD.k=='leak')for(const q of TD.d)if(q.on!==undefined&&see(q.x)){E(c,q.x,f-514,26,7,'#8fb9d6');if(q.done){for(const a of[-.35,.35]){c.save();c.translate(q.x,f-506);c.rotate(a);R(c,-27,-7,54,14,7,'#f3b98a',INK,2.5);c.restore()}}if(!q.on)E(c,q.x,f+10,44+4*sin(T*3),9,'rgba(90,190,245,.75)',0,'#3f9fdc',2.5)}
 
 }
 function basket_(c){P(c,'M-40 -56L40 -56L32 0L-32 0Z','#e8bd84',INK,4);for(let i=0;i<3;i++)L(c,[-36+i*2,-42+i*15,36-i*2,-42+i*15],'#b9854a',3);c.save();c.translate(-14,-64);c.rotate(-.5);sock(c,'spot',.6);c.restore();c.save();c.translate(15,-62);c.rotate(.4);sock(c,'stripe',.6);c.restore();R(c,-44,-62,88,12,5,'#d9a562',INK,3.5)}
@@ -2197,7 +2205,7 @@ function newFront(c){const f=AP.fl,n=act_(),g=GU,see=(x,m=120)=>x>AP.cx-m&&x<AP.
   if(CB.st==2&&n!='bed'){c.save();c.translate(boardX()+6,f-146);c.scale(1.12*(CB.sq>0?1+.06*sin(CB.sq*40):1),1.12);bigCake(c,CB.ic,CB.d);c.restore()}
   if(!calm&&CB.fly>0){const u=1-CB.fly/1.6;c.save();c.translate(boardX()+u*u*700,f-146-sin(Math.min(1,u*1.3)*PI*.6)*190);c.rotate(-.12*sin(T*12));for(const s of[-1,1]){c.save();c.translate(s*50,-46);c.rotate(s*(.3+.5*sin(T*22)));E(c,s*18,0,24,11,'#fff',0,INK,3);c.restore()}bigCake(c,+CB.sent[0],CB.sent.slice(1));c.restore()}
   if(n=='bake'){const t=MG.act.t;R(c,RX.kitchen+188,f-84,94,30,5,'rgba(255,170,50,'+(calm?.65:.55+.3*sin(T*8))+')',INK,2.5);for(let i=0;i<2;i++){const u=(t*.8+i/2)%1;E(c,RX.kitchen+210+i*50,f-100-u*40,8+u*6,6+u*5,'rgba(255,255,255,'+(.8-u*.8)+')')}}
-  if(!hid()&&TD.k=='leak')for(const q of TD.d)if(q.on!==undefined&&see(q.x)){if(TD.k)E(c,q.x,f-508+q.p*q.p*(q.on?474:512),5,9,'#5cc3f5',0,INK,2.5);if(q.on)P(c,`M${q.x-28} ${f-38}L${q.x+28} ${f-38}L${q.x+21} ${f+12}L${q.x-21} ${f+12}Z`,['#ff5c5c','#ffd62e','#51cf66'][q.on-1],INK,4),E(c,q.x,f-38,28,7,'#8fdcff',0,INK,3)}
+  if(!hid()&&TD.k=='leak')for(const q of TD.d)if(q.on!==undefined&&see(q.x)){if(!q.done)E(c,q.x,f-508+q.p*q.p*(q.on?474:512),5,9,'#5cc3f5',0,INK,2.5);if(q.on)P(c,`M${q.x-28} ${f-38}L${q.x+28} ${f-38}L${q.x+21} ${f+12}L${q.x-21} ${f+12}Z`,['#ff5c5c','#ffd62e','#51cf66'][q.on-1],INK,4),E(c,q.x,f-38,28,7,'#8fdcff',0,INK,3);if(q.done){P(c,`M${q.x-13} ${f-14}L${q.x-3} ${f-4}L${q.x+15} ${f-26}`,0,INK,12);P(c,`M${q.x-13} ${f-14}L${q.x-3} ${f-4}L${q.x+15} ${f-26}`,0,'#fff',6)}}
   if(!hid()&&(TD.k=='looduck'||TD.fly>0)){const x0=RX.bath+92;if(TD.fly>0&&!calm){const u=Math.min(1,TD.fly/1.3);c.save();c.translate(lerp(x0,RX.bath+470,u),f-110-sin(u*PI)*190-u*50);c.rotate(u*TAU);c.scale(1.5,1.5);duck(c,T,0,1);c.restore()}else if(see(x0)){const h=TD.up>0?1:.35+.35*Math.max(0,sin(T*2.2));c.save();c.beginPath();c.rect(x0-60,f-300,120,206);c.clip();c.translate(x0,f-74-h*54);c.scale(1.6,1.6);duck(c,T,0);c.restore();P(c,`M${x0-48} ${f-92}L${x0+48} ${f-92}L${x0+46} ${f-78}L${x0-46} ${f-78}Z`,'#fff',INK,3.5)}}
   if(!hid()&&TD.k=='bday'&&TD.cake){c.save();c.translate(TD.x,f+8);c.scale(1.6,1.6);bigCake(c,0,'');for(let i=0;i<5;i++){c.save();c.translate(-32+i*16,-56);if(i<TD.n)topping(c,6);else R(c,-3.5,-24,7,28,2,'#7cc8f7',INK,2.5);c.restore()}c.restore()}
   if(n=='wash'){const a=pegAt(0),b=pegAt(2);L(c,[RX.lounge+20,a[1]-52,b[0]-64,a[1]-44,RX.lounge+240,a[1]-54],INK,4);if(WS.st<3)WS.l.forEach((o,i)=>{const q=pegAt(i);c.save();c.translate(q[0],q[1]-46);c.rotate(calm?0:.06*sin(T*2+i)+(WS.w>0&&WS.wi==i?.35*sin(WS.w*36):0));c.translate(-3,48);if(o.ok){c.save();c.translate(9,7);sock(c,o.k,1.15);c.restore()}sock(c,o.k,1.15);R(c,-2,-50,9,20,2,'#e8bd84',INK,2.5);if(o.ok)P(c,'M-12 38l8 9l16 -18',0,'#2fb35a',7);c.restore()});
