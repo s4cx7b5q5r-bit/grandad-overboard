@@ -88,7 +88,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 @media(orientation:landscape) and (max-height:500px){#bar[data-k=flat]{padding-bottom:max(4px,env(safe-area-inset-bottom))}}
 </style>
 </head>
-<body><a id="versions" href="#choices">‹ Versions</a><button id="ver" type="button" aria-label="Version 1.1.0. Tap five times to get the newest version">v1.1.0</button><div class="sea" id="boot"><section><img src="icon.png" alt="" onerror="this.hidden=true"><h1>Grandad<span>Overboard</span></h1></section><footer role="status"><div id="stage">Loading game…</div><i></i><a hidden href="">Retry</a></footer></div><dialog id="choices" aria-label="Game versions">Grandad Overboard<button type="button" autofocus>Continue playing</button><a href="original.html">Play original</a></dialog>
+<body><a id="versions" href="#choices">‹ Versions</a><button id="ver" type="button" aria-label="Version 1.1.1. Tap five times to get the newest version">v1.1.1</button><div class="sea" id="boot"><section><img src="icon.png" alt="" onerror="this.hidden=true"><h1>Grandad<span>Overboard</span></h1></section><footer role="status"><div id="stage">Loading game…</div><i></i><a hidden href="">Retry</a></footer></div><dialog id="choices" aria-label="Game versions">Grandad Overboard<button type="button" autofocus>Continue playing</button><a href="original.html">Play original</a></dialog>
 <div class="sr" id="actions" role="group" aria-label="Game actions"></div><div class="sr" id="spoken" role="status"></div>
 <script>
 const boot=document.querySelector('#boot'),stage=document.querySelector('#stage'),versions=document.querySelector('#versions'),ver=document.querySelector('#ver');
@@ -96,7 +96,7 @@ const choices=document.querySelector('#choices');
 versions.onclick=e=>{e.preventDefault();choices.showModal()};
 choices.querySelector('button').onclick=()=>choices.close();
 // five taps fetch fresh copies of every page, then reload; saves are never touched
-{const V='v1.1.0',say_=t=>ver.textContent=t;let n=0,t=0,busy=0;
+{const V='v1.1.1',say_=t=>ver.textContent=t;let n=0,t=0,busy=0;
 const address=new URL(location.href),expected=address.searchParams.get('fresh');
 if(expected){address.searchParams.delete('fresh');history.replaceState(null,'',address);say_(expected===V?'✓ Verified '+V:'Update pending. Retry');setTimeout(()=>say_(V),5000)}
 ver.addEventListener('click',async()=>{if(busy)return;clearTimeout(t);t=setTimeout(()=>{n=0;say_(V)},2500);if(++n<5){if(n>1)say_(5-n+' more');return}
@@ -373,8 +373,8 @@ const S={
 let vo=null,sayT=0,later=0;
 function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>x.localService&&/^en[-_]GB/i.test(x.lang));vo=v.find(x=>/en.GB/i.test(x.lang)&&/daniel|arthur|male|george|ryan|oliver/i.test(x.name)&&!/female/i.test(x.name))||v.find(x=>/en.GB/i.test(x.lang))||null}catch(e){}}
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
-let speaking=null,queue=[],earliest=0,spokenAt=0;
-function hush(){clearTimeout(later);queue=[];speaking=null;earliest=0;try{speechSynthesis.cancel()}catch{}}
+let guard=0,speaking=null,queue=[],earliest=0,spokenAt=0;
+function hush(){clearTimeout(later);clearTimeout(guard);queue=[];speaking=null;earliest=0;try{speechSynthesis.cancel()}catch{}}
 function speakNext(){
   clearTimeout(later);
   if(speaking||!queue.length||document.hidden||!st.sound)return;
@@ -388,9 +388,9 @@ function speakNext(){
     const u=new SpeechSynthesisUtterance(job.s);
     u.lang='en-GB';u.voice=vo;u.pitch=job.pitch;u.rate=.98;u.volume=st.quiet?.6:1;
     speaking=u;sayT=now;
-    const done=()=>{if(speaking!==u)return;speaking=null;earliest=performance.now()+(job.p===3?60:300);speakNext()};
+    const done=()=>{if(speaking!==u)return;clearTimeout(guard);speaking=null;earliest=performance.now()+(job.p===3?60:300);speakNext()};
     u.onend=u.onerror=done;
-    later=setTimeout(()=>{if(speaking===u){done();speechSynthesis.cancel()}},Math.max(2800,job.s.length*125));
+    guard=setTimeout(()=>{if(speaking===u){speechSynthesis.cancel();done()}},Math.max(2800,job.s.length*125));
     speechSynthesis.speak(u)
   }catch{speaking=null}
 }
@@ -1732,7 +1732,7 @@ function tapLift(){S.ding();AP.lf=1.4;say('Down to the pool!',1);toDo(RX.hall+35
 // what can be touched: room, name, box (x, y up from the floor, width, height)
 const HOT=[
  ['kitchen',14,330,132,280,()=>FR.on?tapFridgeIn():tapFridge(),'fridge'],['kitchen',14,50,132,56,tapFridge],
- ['kitchen',157,409,136,123,tapOven,'bake'],['kitchen',157,273,136,115,tapHob,'pancake'],['kitchen',306,192,72,66,eatPan],['kitchen',388,250,150,248,tapBoard,'sandwich'],['kitchen',536,223,76,106,tapToast,'toast'],['kitchen',612,240,80,140,()=>{if(KE.ready){takeTea();return}if(KE.t>0){S.pop();return}KE.intent=AP.intent;KE.t=2.4;S.pop();S.fill();say('Kettle on! Careful, hot!',1)},'tea'],
+ ['kitchen',157,409,136,123,tapOven,'bake'],['kitchen',166,104,140,104,hotOven],['kitchen',157,273,136,115,tapHob,'pancake'],['kitchen',306,192,72,66,eatPan],['kitchen',388,250,150,248,tapBoard,'sandwich'],['kitchen',536,223,76,106,tapToast,'toast'],['kitchen',612,240,80,140,()=>{if(KE.ready){takeTea();return}if(KE.t>0){S.pop();return}KE.intent=AP.intent;KE.t=2.4;S.pop();S.fill();say('Kettle on! Careful, hot!',1)},'tea'],
  ['lounge',144,92,92,92,tapWash,'washing'],['lounge',30,420,196,420,()=>tapDoors()],['lounge',240,204,190,62,()=>{if(RC.on)stopRec();else playRec(RC.i)},'vinyl'],['lounge',240,142,190,136,()=>speed()],
  ['lounge',700,250,220,176,tapTV,'telly'],['lounge',700,74,220,74,()=>{if(TV.on){TV.on=0;S.pop();tone(900,.2,'sine',.08,120)}else tapTV()}],['lounge',448,150,236,150,tapSofa,'sofa'],['lounge',412,310,78,134,()=>{AP.lamp=AP.lamp?0:1;S.pop()}],
  ['hall',40,316,146,316,tapDoor,'door'],['hall',194,330,88,330,()=>{nextHatHome()}],['hall',284,326,160,326,tapLift],
@@ -1744,7 +1744,7 @@ function tapDoors(){AP.bd=3;S.whoosh();toDo(RX.lounge+128,()=>{MG.dir=1;mf('happ
 function tapTeddy(){AP.td=.8;tone(420,.25,'triangle',.16,260);S.squeak();say(pick('ted',['Teddy says hello!','A cuddle for Teddy!','Shh! Teddy is sleepy.']),1,1.3)}
 function nextHatHome(){const h=hatsOpen(),i=(h.indexOf(st.hat)+1)%h.length;if(h.length<2){S.boing();say('Find more badges to win hats!',1);return}st.hat=h[i];save();S.pop();mf('happy','grin',1);say(st.hat=='none'?'No hat!':pick('hat',['Ooh, a new hat!','How do I look?','A hat! Very smart.']),1)}
 const WR={pancake:'kitchen',sandwich:'kitchen',toast:'kitchen',tea:'kitchen',vinyl:'lounge',telly:'lounge',door:'hall',piano:'toys',hopper:'toys',bath:'bath',teeth:'bath',hands:'bath',loo:'bath',night:'bedroom',seek:'toys',washing:'lounge',bake:'kitchen'};
-function flatWish(){const late=playT>540&&!dried;if(late)dried=1;return late?'night':st.night?pick('wfn',['tea','bath','teeth','night']):pick('wf',['pancake','sandwich','toast','tea','vinyl','telly','door','piano','hopper','bath','seek','washing','bake'])}
+function flatWish(){const late=playT>540&&!dried;if(late)dried=1;return late?'night':st.night?pick('wfn',['tea','bath','teeth','night']):pick('wf',['pancake','sandwich','toast','tea','vinyl','telly','door','piano','hopper','bath','seek','washing','bake'].filter(k=>k!=='sandwich'||CB.st!==2))}
 
 function nearMG(x,y){const h=MG.rl*MG.dir,ax=MG.x-sin(h)*70*GS,ay=MG.y+cos(h)*70*GS,dx=MG.hx-ax,dy=MG.hy-ay,u=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x-ax-dx*u,y-ay-dy*u)<(Math.hypot(x-MG.hx,y-MG.hy)<60?62:36)}
 function flatDown(x,y,p){
@@ -2124,10 +2124,11 @@ Object.assign(MACT,{
 
 // ----- a cake for the café -----
 const CB={st:0,ic:0,d:'',sq:0,fly:0},IT=['pink','choc','blue','cherry','berry','star','candle','duckie'],CIC=['#ff8fc0','#8a5230','#7cc8f7'],decorating=()=>CB.st==2&&act_()=='deco';
+function hotOven(){tone(300,.12,'triangle',.12,200);mf('wide','o',1.2);say('Ooh, hot! Only Grandad touches the oven. Tap the bowl!',2);AP.wob=AP.hint=HOT.find(h=>h[6]==='bake');AP.wt=2.4}
 function tapOven(){S.pop();if(CB.st==2){tapCake();return}if(act_()=='bake')return;say('Let us bake a cake! Grandad does the hot oven.',1);toDo(RX.kitchen+356,()=>{CB.st=1;mact('bake');noise(.2,.15,400,'lowpass',150)})}
 function startDeco(){if(CB.st!=2)return;mact('deco');say(CB.d||CB.ic?'Back to our cake!':'Ta da! Now make it beautiful!',1)}
 function tapCake(){if(CB.st!==2)return;if(!decorating()){toDo(RX.kitchen+388,startDeco);return}if(!CB.d){S.boing();say('Put something on the top!',1);return}
-  if(st.cake&&st.stock){say('Our shelf is full! Sell a slice in the café!',2);return}
+  if(st.cake&&st.stock){st.draft='';CB.d='';CB.st=0;save();S.munch();mf('happy','chew',2);confetti(MG.hx,MG.hy+30,30);say('The café shelf is full, so this one is for me. Yum!',2);did('bake');return}
   st[st.cake?'stock':'cake']=CB.ic+CB.d+'5';CB.sent=CB.ic+CB.d;st.draft='';save();CB.st=0;CB.fly=1.6;S.tada();S.whoosh();confetti(boardX(),AP.fl-200,36);mf('happy','yell',2);say('Beautiful! Off it goes to the café. We can sell it!',1);did('bake');if(GU.w==='turtle'){GU.late=4;GU.j=.4}}
 function addDeco(k){if(!decorating())return;const i=IT.indexOf(k);CB.sq=.35;S.pop();mf('happy','grin',1);if(i<3){CB.ic=i;st.draft=i+CB.d;save();S.parp(.3);say(['Pink icing!','Chocolate icing!','Blue icing!'][i],1);return}if(CB.d.length>=8){S.boing();say('It is full! Tap the cake to send it to the café.',1);return}CB.d+=i;st.draft=CB.ic+CB.d;save();const n=CB.d.length;pop(''+n,boardX()+4,AP.fl-440,84);k=='duckie'?S.quack(n):S.boing();if(n===1||n===4||n===8)say(NUM[n]+'! '+['A cherry!','A strawberry!','A star!','A candle!','A duck!'][i-3],1)}
 function eatSlice(){const s=st.cake;if(!s)return;if(CS.t>0){if(!CS.pending)S.pop();CS.pending=true;CS.nod=.26;return}const n=+s.slice(-1)-1;CS.w=pick('csw',['penguin','duck','sheep','turtle','octo']);CS.t=1.2;S.ding();S.munch();say({penguin:'Penguin',duck:'Duck',sheep:'Sheep',turtle:'Turtle',octo:'Octopus'}[CS.w]+' wants a slice! '+(n?NUM[n]+' left!':st.stock?'Next cake!':'Sold out!'),1);cf('happy','yell');st.cake=n?s.slice(0,-1)+n:st.stock||'';if(!n)st.stock='';CS.last=n?'':s.slice(0,-1)+'0';save();if(!n){S.tada();confetti(CS.x,CS.y-60,30)}}
@@ -2243,7 +2244,7 @@ function newTop(c){const o=AP;
   if(act_()=='count'){const u=calm?1:ease(clamp((MG.act.t-.24)*2.5,0,1)),m=o.cx+o.vw/2,h=o.fl+46,q=Math.max(1,HD.n),z=calm?1:1+.05*sin(T*5),done=HD.n===5&&HD.t>.8;c.fillStyle='#46357f';c.globalAlpha=u;c.fillRect(o.cx-20,-20,o.vw+40,o.H+40);c.globalAlpha=1;for(let i=0;i<16;i++)E(c,o.cx+(i*97)%o.vw,(i*61)%h,2.4,2.4,'#ffe68a');
     for(const s of[-1,1]){c.save();c.translate(m+s*lerp(o.vw,Math.min(170,o.vw*.4),u),h-20);c.rotate(-s*.16);for(let i=0;i<4;i++){const x=-51+i*34;L(c,[x,0,x*1.12,-150-(i%3?22:0)],INK,38);L(c,[x,0,x*1.12,-150-(i%3?22:0)],SKIN,31)}R(c,-72,-50,144,200,44,SKIN,INK,4);R(c,-65,-52,130,40,10,SKIN);c.restore()}
     const cy=h*.36,big=Math.min(1.5,h/420);c.save();c.translate(m,cy);c.scale(z*big,z*big);E(c,0,0,86,86,done?'#51cf66':'#ffd62e',0,INK,6);if(!done)txt(c,''+q,0,4,112,'#fff',INK,20);else{c.scale(1.5,1.5);P(c,'M-24 2L-6 20L26 -18',0,INK,17);P(c,'M-24 2L-6 20L26 -18',0,'#fff',9)}c.restore();
-    for(let i=0;i<5;i++){c.save();c.translate(m-134+i*67,cy+134*big);c.globalAlpha=i<HD.n?1:.3;c.scale(.6,.6);duck(c,calm?0:T,0);c.restore()}}
+    for(let i=0;i<5;i++){c.save();c.translate(m-134+i*67,Math.max(cy+104*big,Math.min(cy+134*big,h-238)));c.globalAlpha=i<HD.n?1:.3;c.scale(.6,.6);duck(c,calm?0:T,0);c.restore()}}
 }
 function cafeCake(c){const o=K;CS.x=o.W*.5-120;CS.y=o.ty+22;const s=CS.last||st.cake;if(!s)return;c.save();c.translate(CS.x,CS.y);R(c,-7,-16,14,16,2,'#c9d2da',INK,3);E(c,0,0,26,6,'#c9d2da',0,INK,3);c.translate(0,-18);c.scale(.8,.8);bigCake(c,+s[0]||0,s.slice(1,-1),+s.slice(-1));c.restore();
   if(CS.t>0){const u=1-CS.t/1.2,y=o.ty-14-(calm?0:Math.abs(sin(u*PI*3))*(CS.nod>0?34:16));c.save();c.beginPath();c.rect(-50,-200,o.W+100,o.ty+232);c.clip();c.translate(Math.max(40,CS.x-62),lerp(calm?y:o.ty+90,y,clamp(Math.min(u*6,(1-u)*6),0,1)));peep(c,CS.w,1.25);if(u>.2){c.translate(24,-30);R(c,-13,-12,26,22,3,'#f7c77f',INK,3);R(c,-13,-14,26,9,4,CIC[+s[0]||0],INK,2.5)}c.restore()}
