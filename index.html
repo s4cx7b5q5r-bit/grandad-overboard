@@ -48,7 +48,6 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .bd{border-radius:50%;background:#fff;border:3px solid #4a2f27;display:grid;place-items:center;overflow:hidden}.bd canvas{width:84%;height:84%;pointer-events:none}
 .bd.no.clue{background:#fff4af;border-color:#1476c2;box-shadow:0 0 0 3px #fff}
 .bd.no.clue canvas{filter:none;opacity:1}
-#versions{min-width:110px}
 #ver{position:fixed;z-index:21;right:calc(6px + env(safe-area-inset-right));bottom:calc(4px + env(safe-area-inset-bottom));min-width:64px;min-height:44px;padding:0 10px;border:0;border-radius:14px;background:rgba(255,255,255,.72);color:#462a23;font:800 14px system-ui;touch-action:manipulation}
 .bd.no{background:#d9d2c4}.bd.no canvas{filter:brightness(0);opacity:.24}.bd.hit{animation:hit .28s}#hats .bd{border-radius:14px}#hats .bd.on{background:#ffe14d;box-shadow:0 0 0 4px #fff}
 #x{width:60px;height:60px;border-radius:50%;background:#51cf66;border:4px solid #4a2f27;display:grid;place-items:center;flex:none}#x svg{width:34px}
@@ -60,12 +59,11 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .sea h1{margin:22px 0 0;font:normal min(14vw,8vh,78px)/1 "Titan One",system-ui;transform:rotate(-4deg);color:#ffe14d;-webkit-text-stroke:.135em #462a23;paint-order:stroke fill;text-shadow:0 .09em #462a23}
 .sea span{display:block;color:#9beaff;font-size:.8em}
 .sea nav{width:min(84vw,340px);display:grid;gap:18px}
-.sea a,#versions{background:white;color:#462a23;text-decoration:none;border:4px solid;border-radius:24px;box-shadow:0 5px #462a23;font:normal clamp(22px,3.6vh,31px) "Titan One",system-ui;padding:12px;touch-action:manipulation}
+.sea a{background:white;color:#462a23;text-decoration:none;border:4px solid;border-radius:24px;box-shadow:0 5px #462a23;font:normal clamp(22px,3.6vh,31px) "Titan One",system-ui;padding:12px;touch-action:manipulation}
 .sea a:first-child{background:#ffe14d}
 .sea small{display:block;font:700 15px system-ui;margin-top:2px}
-.sea a:active,#versions:active{transform:translateY(4px);box-shadow:none}
-.sea a:focus-visible,#versions:focus-visible{outline:4px solid navy;outline-offset:5px}
-#versions{position:fixed;z-index:21;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));font:800 16px system-ui;padding:9px 12px;border-width:3px;min-height:44px;box-shadow:0 3px #462a23}
+.sea a:active{transform:translateY(4px);box-shadow:none}
+.sea a:focus-visible{outline:4px solid navy;outline-offset:5px}
 .sea footer{background:white;padding:16px 26px;border:4px solid;border-radius:22px;font-weight:800}
 .sea i{display:block;background:#abedff;border-radius:9px;overflow:hidden;margin-top:10px}
 .sea i:after{content:"";display:block;width:40%;height:9px;border-radius:8px;background:#1476c2;animation:swimload 1s ease-in-out infinite alternate}
@@ -79,31 +77,24 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #actions button{padding:12px;font:600 17px system-ui;color:#462a23;background:#fff3d0;border:2px solid;border-radius:14px}
 </style>
 <style>
-#choices{max-width:min(92vw,380px);background:#fff3d0;border:4px solid #462a23;border-radius:28px;color:#462a23;text-align:center;font:bold 20px system-ui;padding:22px}
-#choices::backdrop{background:#132645a8}
-#choices a,#choices button{display:block;box-sizing:border-box;width:100%;margin:14px 0 0;padding:15px;border:3px solid #462a23;border-radius:20px;background:white;color:inherit;font:bold 18px system-ui;text-decoration:none}
-#choices button{background:#ffe14d}
 .sr{position:fixed;left:0;top:0;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #snd.quiet:after{content:"1";position:absolute;bottom:-3px;right:-2px;font:bold 14px system-ui;background:#ffe14d;color:#462a23;border-radius:50%;padding:2px 7px}
 @media(orientation:landscape) and (max-height:500px){#bar[data-k=flat]{padding-bottom:max(4px,env(safe-area-inset-bottom))}}
 </style>
 </head>
-<body><a id="versions" href="#choices">‹ Versions</a><button id="ver" type="button" aria-label="Version 1.1.2. Tap five times to get the newest version">v1.1.2</button><div class="sea" id="boot"><section><img src="icon.png" alt="" onerror="this.hidden=true"><h1>Grandad<span>Overboard</span></h1></section><footer role="status"><div id="stage">Loading game…</div><i></i><a hidden href="">Retry</a></footer></div><dialog id="choices" aria-label="Game versions">Grandad Overboard<button type="button" autofocus>Continue playing</button><a href="original.html">Play original</a></dialog>
+<body><button id="ver" type="button" aria-label="Version 1.1.3. Tap five times to get the newest version">v1.1.3</button><div class="sea" id="boot"><section><img src="icon.png" alt="" onerror="this.hidden=true"><h1>Grandad<span>Overboard</span></h1></section><footer role="status"><div id="stage">Loading game…</div><i></i><a hidden href="">Retry</a></footer></div>
 <div class="sr" id="actions" role="group" aria-label="Game actions"></div><div class="sr" id="spoken" role="status"></div>
 <script>
-const boot=document.querySelector('#boot'),stage=document.querySelector('#stage'),versions=document.querySelector('#versions'),ver=document.querySelector('#ver');
-const choices=document.querySelector('#choices');
-versions.onclick=e=>{e.preventDefault();choices.showModal()};
-choices.querySelector('button').onclick=()=>choices.close();
+const boot=document.querySelector('#boot'),stage=document.querySelector('#stage'),ver=document.querySelector('#ver');
 // five taps fetch fresh copies of every page, then reload; saves are never touched
-{const V='v1.1.2',say_=t=>ver.textContent=t;let n=0,t=0,busy=0;
+{const V='v1.1.3',say_=t=>ver.textContent=t;let n=0,t=0,busy=0;
 const address=new URL(location.href),expected=address.searchParams.get('fresh');
 if(expected){address.searchParams.delete('fresh');history.replaceState(null,'',address);say_(expected===V?'✓ Verified '+V:'Update pending. Retry');setTimeout(()=>say_(V),5000)}
 ver.addEventListener('click',async()=>{if(busy)return;clearTimeout(t);t=setTimeout(()=>{n=0;say_(V)},2500);if(++n<5){if(n>1)say_(5-n+' more');return}
   clearTimeout(t);n=0;busy=1;say_('Checking…');
   const c=new AbortController(),k=setTimeout(()=>c.abort(),15000);
   try{
-    const pages=await Promise.all(['./','index.html','updated.html','original.html','icon.png'].map(async u=>{
+    const pages=await Promise.all(['./','index.html','updated.html','icon.png'].map(async u=>{
       const q=await fetch(u,{cache:'reload',signal:c.signal});
       if(!q.ok)throw Error();
       if(u==='icon.png')return q.arrayBuffer();
@@ -1600,7 +1591,7 @@ const armTo=(x,y,side=1,b=-1)=>ik(side?5:24,-58,(x-MG.x)*MG.dir/GS,(y-MG.y)/GS,b
 function strides(p,am){const a=am*sin(p),b=am*sin(p+PI),k=.95;return{side:1,aR:[-a*.85,-a*.85+.45+am*.5],aL:[-b*.85,-b*.85+.45+am*.5],lR:[a,a-k*Math.max(0,cos(p))],lL:[b,b-k*Math.max(0,cos(p+PI))]}}
 function stepWalk(dt){
   const g=MG.goal,d=g.x-MG.x,ad=Math.abs(d);if(ad<7){MG.goal=null;MG.v=0;MG.po=MG.pose;MG.pb=.3;if(g.fn)g.fn();return}
-  MG.dir=d>0?1:-1;const top=clamp(ad*1.9,150,calm?700:1190)*((MG.hurry=Math.max(0,(MG.hurry||0)-dt))>0?1.35:1);MG.v+=(top-MG.v)*Math.min(1,dt*6);const m=Math.min(ad,MG.v*dt);MG.x+=m*MG.dir;const run=clamp((MG.v-300)/330,0,1),am=.46+.3*run,op=MG.p;
+  MG.dir=d>0?1:-1;const top=clamp(ad*1.5,120,ad>850?Math.min(620,290+(ad-850)*.3):290)*((MG.hurry=Math.max(0,(MG.hurry||0)-dt))>0?1.12:1);MG.v+=(top-MG.v)*Math.min(1,dt*6);const m=Math.min(ad,MG.v*dt);MG.x+=m*MG.dir;const run=clamp((MG.v-300)/330,0,1),am=.46+.3*run,op=MG.p;
   MG.p+=m*PI/(2*60*GS*sin(am));if(Math.floor(MG.p/PI)!=Math.floor(op/PI)){noise(.05,.05+.05*run,500,'lowpass',200);if(run>.6)part({x:MG.x-MG.dir*20,y:AP.fl-4,vx:-MG.dir*60,vy:-50,g:120,r:7,k:'rgba(255,255,255,.7)',l:.4})}
   mrot(.04+.16*run,dt);MG.y=stand()+(1-cos(am*sin(MG.p)))*50*GS-run*7*Math.abs(sin(MG.p*1+.8));mpose(strides(MG.p,am),dt)}
 const DANCE={
@@ -1828,7 +1819,7 @@ function tuneKey(i){if(TU.cl>0)return;if(TU.n<0){const colour=['Red!','Orange!',
 const GU={w:'',x:0,y:0,h:0,d:1,j:0,v:0};
 const GSAY={penguin:()=>S.squeak(),sheep:()=>tone(330,.45,'sawtooth',.1,260),octo:()=>S.bub(),gull:()=>S.honk(),duckfam:()=>S.quack(rnd(8)|0),turtle:()=>S.boing()};
 function guestIn(w){did('guest');GU.w=w;GU.x=RX.hall+112;GU.j=.6;say({penguin:'Come in, penguin!',sheep:'Come in, sheep! Wipe your hooves.',octo:'Come in! Wipe all your feet!',gull:'Oh, go on then. No chips!',duckfam:'Come in, ducks! One, two, three, four!',turtle:'Come in, turtle. Take your time.'}[w],1)}
-function stepGuest(dt){const g=GU;if(!g.w)return;const jx=guestJoins(dt),tx=clamp(jx??MG.x-MG.dir*(MG.act?-128:118),50,AW-50),d=tx-g.x,ad=Math.abs(d),sp=ad>30?Math.min(g.w=='turtle'?260:760,60+ad*1.5):0;g.v+=(sp*Math.sign(d)-g.v)*Math.min(1,dt*6);g.x+=g.v*dt;if(Math.abs(g.v)>25)g.d=g.v>0?1:-1;if(ad>AP.vw*2.2)g.x=tx-Math.sign(d)*AP.vw*1.4;g.j=Math.max(0,g.j-dt);g.h=g.j>0?46*Math.abs(sin(g.j*8)):Math.abs(g.v)>25?13*Math.abs(sin(T*9)):RC.on&&RC.scr<=0?14*Math.abs(sin(RC.ph*PI)):0}
+function stepGuest(dt){const g=GU;if(!g.w)return;const jx=guestJoins(dt),tx=clamp(jx??MG.x-MG.dir*(MG.act?-128:118),50,AW-50),d=tx-g.x,ad=Math.abs(d),sp=ad>30?Math.min(g.w=='turtle'?220:520,60+ad*1.5):0;g.v+=(sp*Math.sign(d)-g.v)*Math.min(1,dt*6);g.x+=g.v*dt;if(Math.abs(g.v)>25)g.d=g.v>0?1:-1;if(ad>AP.vw*2.2)g.x=tx-Math.sign(d)*AP.vw*1.4;g.j=Math.max(0,g.j-dt);g.h=g.j>0?46*Math.abs(sin(g.j*8)):Math.abs(g.v)>25?13*Math.abs(sin(T*9)):RC.on&&RC.scr<=0?14*Math.abs(sin(RC.ph*PI)):0}
 // what he would like next, or something nearby to try
 const PT={pancake:['kitchen',196,212],sandwich:['kitchen',462,206],toast:['kitchen',592,240],tea:['kitchen',640,214],vinyl:['lounge',314,216],telly:['lounge',811,276],door:['hall',112,350],piano:['toys',240,34],hopper:['toys',0,130],bath:['bath',470,186],teeth:['bath',262,222],hands:['bath',262,222],loo:['bath',92,240],night:['bedroom',420,150],seek:['toys',93,340],washing:['lounge',190,96],bake:['kitchen',225,350]};
 // ----- the rooms, painted once each -----
@@ -2416,7 +2407,7 @@ function draw(){
 }
 function loop(n){
   if(failed)return;requestAnimationFrame(loop);if(document.hidden)return;frame++;
-  if(choices.open||bookOpen){last=n;controls.inert=true;return}
+  if(bookOpen){last=n;controls.inert=true;return}
  if(controls.inert)controls.inert=false;
  const idleMs=n-lastIn,limit=idleMs>60000?10:idleMs>20000?20:calm?30:60;
  if(n-last<1000/limit-1)return;
@@ -2430,7 +2421,7 @@ function loop(n){
     for(let i=0;i<steps;i++)tick(dt/steps);
   }
   draw();if(n>nextSync){nextSync=n+120;syncActions()}
-  versions.hidden=ver.hidden=scene!='home'||!!trans||!!bookOpen;
+  ver.hidden=scene!='home'||!!trans||!!bookOpen;
   if(!boot.hidden){clearTimeout(deadline);removeEventListener('error',failLaunch);boot.hidden=true}
 }
 addEventListener('pagehide',()=>{hush();AC?.suspend().catch(()=>{})});
